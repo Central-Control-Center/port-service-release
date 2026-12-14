@@ -48,9 +48,13 @@ jobs:
       - name: Build site
         run: node site/build.mjs
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://port-controller.project-hh.com' }}
           WAITLIST_ENDPOINT: ${{ vars.WAITLIST_ENDPOINT }}
           WAITLIST_EMAIL_FIELD: ${{ vars.WAITLIST_EMAIL_FIELD }}
+      - name: Custom domain
+        run: echo "${SITE_URL#https://}" > site/dist/CNAME
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://port-controller.project-hh.com' }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/dist

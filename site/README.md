@@ -17,7 +17,7 @@ npm run site:preview    # build + serve on http://localhost:4173
 
 Deploy `site/dist` to any static host. Serve `404.html` for missing paths.
 
-GitHub Pages: this repository is private, so the page is published from the public repository `Central-Control-Center/port-service-release`. Run `npm run site:release -- ../port-service-release` to copy `site/`, the Pages workflow (`site/release/pages.yml`) and its README into a checkout of that repository, then commit and push there. Its workflow builds with the Pages URL as `SITE_URL`; set its repository variable `WAITLIST_ENDPOINT` to turn on sign-ups. Pages needs Settings → Pages → Source set to "GitHub Actions".
+GitHub Pages: this repository is private, so the page is published from the public repository `Central-Control-Center/port-service-release`. Run `npm run site:release -- ../port-service-release` to copy `site/`, the Pages workflow (`site/release/pages.yml`) and its README into a checkout of that repository, then commit and push there. Its workflow builds with `SITE_URL=https://port-controller.project-hh.com` (custom domain; repository variable `SITE_URL` overrides it); set its repository variable `WAITLIST_ENDPOINT` to turn on sign-ups. Pages needs Settings → Pages → Source set to "GitHub Actions".
 
 ## Notes
 
