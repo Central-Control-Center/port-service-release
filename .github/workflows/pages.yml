@@ -50,6 +50,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           WAITLIST_ENDPOINT: ${{ vars.WAITLIST_ENDPOINT }}
+          WAITLIST_EMAIL_FIELD: ${{ vars.WAITLIST_EMAIL_FIELD }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/dist

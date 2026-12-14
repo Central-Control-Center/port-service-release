@@ -2,9 +2,13 @@
 (() => {
   "use strict";
 
-  // Waitlist endpoint. Set at build time (site/build.mjs, WAITLIST_ENDPOINT) once the email service is chosen.
+  // Waitlist endpoint, set at build time (site/build.mjs).
+  // A Google Forms formResponse URL takes the email as a form field (WAITLIST_EMAIL_FIELD, e.g. entry.123456789);
+  // any other https URL gets JSON {email, source}.
   const ENDPOINT = "%WAITLIST_ENDPOINT%";
-  const hasEndpoint = /^https:\/\//.test(ENDPOINT);
+  const EMAIL_FIELD = "%WAITLIST_EMAIL_FIELD%";
+  const isGoogleForm = /^https:\/\/docs\.google\.com\/forms\/.+\/formResponse$/.test(ENDPOINT);
+  const hasEndpoint = isGoogleForm ? /^entry\.\d+$/.test(EMAIL_FIELD) : /^https:\/\//.test(ENDPOINT);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -52,12 +56,21 @@
       button.disabled = true;
       setNote(form, MSG.sending);
       try {
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ email, source: form.id || "cta" }),
-        });
-        if (!res.ok) throw new Error(String(res.status));
+        if (isGoogleForm) {
+          // Google Forms sends no CORS headers, so the response is opaque. A network failure still throws.
+          await fetch(ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            body: new URLSearchParams({ [EMAIL_FIELD]: email }),
+          });
+        } else {
+          const res = await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ email, source: form.id || "cta" }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+        }
         form.reset();
         setNote(form, MSG.done, "success");
       } catch {
