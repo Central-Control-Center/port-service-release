@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Controller · 로컬 개발 포트 충돌 없이</title>
+  <meta name="description" content="프로젝트마다 겹치지 않는 포트 블록을 예약하고, 누가 포트를 쓰는지 보여 주고, .env까지 맞춰 주는 로컬 개발 도구. Mac(Apple Silicon·Intel)과 Windows 지원. v0.1.0 출시 준비 중.">
+  <link rel="canonical" href="%SITE_URL%/">
+  <meta name="theme-color" content="#3554e6">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="Port Controller">
+  <meta property="og:title" content="포트 충돌 없이, 프로젝트를 몇 개든 동시에 · Port Controller">
+  <meta property="og:description" content="프로젝트마다 겹치지 않는 포트를 예약하고, .env까지 맞춰 줘요. v0.1.0 출시 준비 중.">
+  <meta property="og:url" content="%SITE_URL%/">
+  <meta property="og:image" content="%SITE_URL%/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Port Controller: 포트 충돌 없이, 프로젝트를 몇 개든 동시에">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="포트 충돌 없이, 프로젝트를 몇 개든 동시에 · Port Controller">
+  <meta name="twitter:description" content="프로젝트마다 겹치지 않는 포트를 예약하고, .env까지 맞춰 줘요.">
+  <meta name="twitter:image" content="%SITE_URL%/assets/og.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Port Controller",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "softwareVersion": "0.1.0",
+    "description": "여러 로컬 프로젝트의 포트를 한 장부에서 배정하고, 충돌을 막고, .env까지 맞춰 주는 개발자 도구.",
+    "url": "%SITE_URL%/",
+    "image": "%SITE_URL%/assets/og.png"
+  }
+  </script>
+  <script type="application/ld+json" id="faq-ld"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="logo" href="#top" aria-label="Port Controller 처음으로">
+        <img src="assets/favicon.svg" width="32" height="32" alt="">
+        <span>Port Controller</span>
+      </a>
+      <nav class="nav__right" aria-label="주요 메뉴">
+        <a class="nav__link" href="#features">기능</a>
+        <a class="nav__link" href="#how">작동 방식</a>
+        <a class="nav__link" href="#faq">FAQ</a>
+        <a class="btn btn--sm" href="#waitlist" data-focus-email>출시 알림 받기</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="badge"><span class="d-only">로컬 개발 포트 관리 도구 · </span>v0.1.0 출시 준비 중</p>
+          <h1 class="t-56">포트 충돌 없이,<br>프로젝트를<br class="m"> 몇 개든 동시에</h1>
+          <p class="hero__sub t-20">Port Controller는 프로젝트마다 겹치지 않는 포트 블록을 예약하고,<br class="d"> 지금 누가 포트를 쓰는지 보여 주고, .env까지 맞춰 줘요.</p>
+          <form class="waitlist" id="waitlist" novalidate>
+            <div class="waitlist__row">
+              <label class="sr-only" for="email-hero">이메일 주소</label>
+              <input class="waitlist__input" id="email-hero" name="email" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" required>
+              <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn btn--lg" type="submit">출시 알림 받기</button>
+            </div>
+            <p class="waitlist__note" aria-live="polite">출시 소식 한 번만 보내요. 광고는 보내지 않아요.</p>
+          </form>
+          <p class="hero__meta">macOS(Apple Silicon·Intel) · Windows · Linux &nbsp;·&nbsp; <span class="nowrap">Node.js 20 이상</span></p>
+        </div>
+        <figure class="terminal hero__terminal" aria-label="pc ls, pc who 실행 예시">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre class="terminal__body d-only">$ pc ls
+PROJECT  SERVICE  PORT  STATE    PROCESS
+shop     web      3100  running  node (pid 4123)
+shop     api      3101  running  node (pid 4188)
+shop     db       5432  stopped
+blog     web      3110  stopped
+
+$ pc who 3100
+Registered: shop / web
+In use: node pid 4123 from project shop</pre>
+<pre class="terminal__body m-only">$ pc ls
+PROJECT  SERVICE  PORT  STATE
+shop     web      3100  running
+shop     api      3101  running
+shop     db       5432  stopped
+blog     web      3110  stopped
+
+$ pc who 3100
+Registered: shop / web
+In use: node pid 4123 from project shop</pre>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="section section--surface" aria-labelledby="problem-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">왜 필요한가요</p>
+          <h2 class="sh__title" id="problem-title">EADDRINUSE, 또 3000번이죠?</h2>
+          <p class="sh__desc">프로젝트가 서너 개만 넘어가도 포트는 기억으로 관리할 수 없어요.<br class="d"> 누가 어떤 포트를 쓰는지, .env는 맞는지 매번 다시 확인하게 돼요.</p>
+        </header>
+        <div class="compare" role="table" aria-label="지금까지와 Port Controller 비교">
+          <div class="compare__row compare__row--head" role="row">
+            <span role="columnheader"><span class="sr-only">항목</span></span>
+            <span role="columnheader">지금까지</span>
+            <span role="columnheader" class="accent">Port Controller</span>
+          </div>
+          <div class="compare__row" role="row">
+            <strong role="rowheader">포트 정하기</strong>
+            <span role="cell" class="before"><span class="m-only">지금까지: </span>3001, 3002… 머릿속이나 메모로 기억해요</span>
+            <span role="cell" class="after"><span class="m-only">Port Controller: </span>프로젝트마다<br class="m"> 겹치지 않는 포트 10개를 자동으로 예약해요</span>
+          </div>
+          <div class="compare__row" role="row">
+            <strong role="rowheader">충돌 찾기</strong>
+            <span role="cell" class="before"><span class="m-only">지금까지: </span>lsof 결과를 보고 어느 프로젝트인지 추적해요</span>
+            <span role="cell" class="after"><span class="m-only">Port Controller: </span>pc who 3000 한 번으로<br class="m"> 등록 정보와 실제 프로세스를 함께 봐요</span>
+          </div>
+          <div class="compare__row" role="row">
+            <strong role="rowheader">포트 비우기</strong>
+            <span role="cell" class="before"><span class="m-only">지금까지: </span>PID를 찾아 kill 명령을 직접 쳐요</span>
+            <span role="cell" class="after"><span class="m-only">Port Controller: </span>확인 후 정상 종료하고,<br class="m"> 안 되면 --force로 끝내요</span>
+          </div>
+          <div class="compare__row" role="row">
+            <strong role="rowheader">.env 맞추기</strong>
+            <span role="cell" class="before"><span class="m-only">지금까지: </span>프로젝트마다 파일을 열어 직접 고쳐요</span>
+            <span role="cell" class="after"><span class="m-only">Port Controller: </span>pc env가 바뀌는 줄을<br class="m"> 먼저 보여 주고 반영해요</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">작동 방식</p>
+          <h2 class="sh__title" id="how-title">장부 하나로 모든 프로젝트의 포트를</h2>
+          <p class="sh__desc">CLI, 메뉴바·트레이 앱, 웹 대시보드가 같은 장부 파일 하나를 읽고 써요. 어디서 바꿔도 결과는 같아요.</p>
+        </header>
+        <ol class="steps steps--4">
+          <li class="step"><span class="step__num">1</span><h3 class="step__title">프로젝트마다 블록 예약</h3><p class="step__desc">쓰던 포트를 읽어 장부에 올리고,<br class="m"> 프로젝트마다 3100–3109처럼 포트 10개를 예약해요.</p></li>
+          <li class="step"><span class="step__num">2</span><h3 class="step__title">실제 포트와 비교</h3><p class="step__desc">지금 열린 포트를 읽어서<br class="d"> 장부와 맞지 않는 곳,<br class="m"> 다른 프로세스가 잡은 곳을 찾아요.</p></li>
+          <li class="step"><span class="step__num">3</span><h3 class="step__title">.env와 실행에 반영</h3><p class="step__desc">배정 결과를 .env에 쓰고,<br> 실행할 때 PORT 환경변수로 넣어 줘요.</p></li>
+          <li class="step"><span class="step__num">4</span><h3 class="step__title">충돌은 커밋 전에</h3><p class="step__desc">충돌이 있으면 실패로 끝나서<br> git hook과 CI에서 미리 막을 수 있어요.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Strengths -->
+    <section class="section section--surface" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">기능</p>
+          <h2 class="sh__title" id="features-title">포트 걱정은 장부에 맡기세요</h2>
+          <p class="sh__desc">자주 겪는 포트 문제를 하나씩 덜어 내도록 만들었어요.</p>
+        </header>
+        <ul class="cards">
+          <li class="card"><span class="card__glyph" aria-hidden="true">10</span><h3 class="card__title">프로젝트마다 포트 10개</h3><p class="card__desc">3100–3109, 3110–3119처럼 블록을 예약해서 서비스를 늘려도 겹치지 않아요.</p></li>
+          <li class="card"><span class="card__glyph" aria-hidden="true">80</span><h3 class="card__title">흔한 포트는 피해서</h3><p class="card__desc">3000, 5173, 8080, 5432와 macOS AirPlay(5000, 7000)는 새로 배정하지 않아요.</p></li>
+          <li class="card"><span class="card__glyph" aria-hidden="true">who</span><h3 class="card__title">누가 쓰는지 바로</h3><p class="card__desc">포트 번호만 넣으면 어느 프로젝트 것인지,<br> 지금 어떤 프로세스가 잡고 있는지 보여 줘요.</p></li>
+          <li class="card"><span class="card__glyph" aria-hidden="true">.env</span><h3 class="card__title">.env 자동 동기화</h3><p class="card__desc">배정 결과를 .env에 반영하기 전에<br> 바뀌는 줄을 먼저 보여 줘요.</p></li>
+          <li class="card"><span class="card__glyph" aria-hidden="true">CI</span><h3 class="card__title">충돌은 커밋 전에</h3><p class="card__desc">pc check는 충돌이 있으면 실패 코드로 끝나서<br class="d"> CI와 git hook에 바로 쓸 수 있어요.</p></li>
+          <li class="card"><span class="card__glyph" aria-hidden="true">127</span><h3 class="card__title">내 컴퓨터 안에서만</h3><p class="card__desc">장부는 로컬 파일 하나이고,<br> 대시보드는 127.0.0.1에서만 열려요.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Surfaces -->
+    <section class="section" aria-labelledby="surfaces-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">세 가지 화면</p>
+          <h2 class="sh__title" id="surfaces-title">터미널, 메뉴바·트레이, 브라우저 어디서든</h2>
+          <p class="sh__desc">손에 맞는 곳에서 확인하고 고치세요.<br class="m"> 세 화면 모두 같은 장부를 봐요.</p>
+        </header>
+        <div class="surfaces">
+          <article class="surface">
+            <div class="surface__copy">
+              <h3 class="surface__title">웹 대시보드</h3>
+              <p class="surface__desc">pc dashboard 한 번이면 브라우저에서 열려요.<br class="d"> 서비스 추가, 포트 변경, 포트 비우기, .env 동기화까지 할 수 있어요.</p>
+            </div>
+            <div class="visual visual--dashboard">
+              <img src="assets/dashboard.webp" width="1280" height="973" loading="lazy" decoding="async" alt="웹 대시보드: shop, blog, admin 프로젝트의 서비스와 포트, 실행 상태 목록">
+            </div>
+          </article>
+          <article class="surface surface--reverse">
+            <div class="surface__copy">
+              <p class="tag">macOS 메뉴바 · Windows 트레이</p>
+              <h3 class="surface__title">메뉴바·트레이 앱</h3>
+              <p class="surface__desc">Mac은 메뉴바, Windows는 작업 표시줄 트레이에서 프로젝트별 실행 상태를 보고, 클릭 한 번으로 서비스를 열거나 포트를 비워요.</p>
+            </div>
+            <div class="visual visual--menubar">
+              <img src="assets/menubar.webp" width="960" height="946" loading="lazy" decoding="async" alt="메뉴바 앱: 프로젝트별 서비스 실행 상태와 포트, 열기 버튼">
+            </div>
+          </article>
+          <article class="surface">
+            <div class="surface__copy">
+              <h3 class="surface__title">CLI</h3>
+              <p class="surface__desc">등록, 배정, 충돌 조회, 포트 비우기, .env 동기화를 명령 하나씩으로 해요. 스크립트와 CI에서도 그대로 써요.</p>
+            </div>
+            <figure class="terminal surface__terminal" aria-label="pc env, pc check 실행 예시">
+              <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre class="terminal__body">$ pc env
+
+.env changes:
+- PORT=3000
++ PORT=3100
++ API_PORT=3101
+
+$ pc check
+No port problems found.</pre>
+            </figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Get started -->
+    <section class="section section--surface" aria-labelledby="start-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">시작하기</p>
+          <h2 class="sh__title" id="start-title">출시되면 세 줄이면 시작해요</h2>
+          <p class="sh__desc">프로젝트 폴더에서 등록하고, 현황을 보고, 대시보드를 열면 끝이에요.</p>
+        </header>
+        <ol class="steps steps--3">
+          <li class="step"><span class="step__num">1</span><h3 class="step__title">프로젝트 등록</h3><p class="step__desc">package.json, docker-compose.yml, .env에서 쓰던<br class="d"> 포트를 읽어 등록해요.</p><code class="cmd">pc init</code></li>
+          <li class="step"><span class="step__num">2</span><h3 class="step__title">전체 현황 보기</h3><p class="step__desc">모든 프로젝트의 서비스, 포트, 실행 상태를<br class="d"> 한 표로 봐요.</p><code class="cmd">pc ls</code></li>
+          <li class="step"><span class="step__num">3</span><h3 class="step__title">대시보드 열기</h3><p class="step__desc">브라우저에서 localhost:4999로 열려요.</p><code class="cmd">pc dashboard</code></li>
+        </ol>
+        <dl class="reqs">
+          <div><dt>필요한 것</dt><dd>Node.js 20 이상</dd></div>
+          <div><dt>지원 OS</dt><dd>macOS(Apple Silicon·Intel), Windows, Linux</dd></div>
+          <div><dt>메뉴바·트레이 앱</dt><dd>macOS 메뉴바 · Windows 트레이</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="sh">
+          <p class="sh__eyebrow">FAQ</p>
+          <h2 class="sh__title" id="faq-title">자주 묻는 질문</h2>
+          <p class="sh__desc">더 궁금한 점은 출시 알림 메일에 답장으로 물어봐 주세요.</p>
+        </header>
+        <div class="faq">
+          <details class="faq__item" open><summary>언제 출시되나요?</summary><div class="faq__a"><p>첫 버전 v0.1.0을 준비하고 있어요.<br class="m"> 이메일을 남겨 주시면 출시될 때 한 번 알려 드려요.</p></div></details>
+          <details class="faq__item" open><summary>쓰던 프로젝트의 포트가 바뀌나요?</summary><div class="faq__a"><p>pc init은 이미 쓰던 포트를 그대로 두고, 다른 프로젝트와 겹치는 것만 옮겨요.<br> .env는 바뀌는 줄을 확인한 뒤에만 고쳐요.</p></div></details>
+          <details class="faq__item" open><summary>내 정보가 밖으로 나가나요?</summary><div class="faq__a"><p>아니요. 장부는 내 컴퓨터에 있는 파일 하나이고, 대시보드는 127.0.0.1에서만 열려요.<br> 서버로 보내는 정보는 없어요.</p></div></details>
+          <details class="faq__item" open><summary>남긴 이메일은 어디에 쓰나요?</summary><div class="faq__a"><p>출시 소식을 보내는 데만 써요.<br class="m"> 다른 용도로 쓰거나 다른 곳에 넘기지 않아요.</p></div></details>
+          <details class="faq__item" open><summary>Windows에서도 되나요?</summary><div class="faq__a"><p>네. Mac(Apple Silicon·Intel)과 Windows 모두 지원해요.<br class="d"> 상태 앱은 Mac에서는 메뉴바, Windows에서는 트레이에 떠요.<br> CLI와 대시보드는 Linux에서도 써요.</p></div></details>
+          <details class="faq__item" open><summary>Docker로 띄운 서비스도 알 수 있나요?</summary><div class="faq__a"><p>pc init이 docker-compose.yml의 포트를 읽어요.<br> 포트를 잡은 게 컨테이너면 컨테이너 이름과 멈추는 명령을 알려 줘요.</p></div></details>
+          <details class="faq__item" open><summary>포트를 비우면 바로 종료되나요?</summary><div class="faq__a"><p>먼저 확인을 받고 정상 종료(SIGTERM)를 요청해요.<br> 그래도 끝나지 않을 때만 --force로 강제 종료해요.</p></div></details>
+          <details class="faq__item" open><summary>문제는 어디에 알리면 되나요?</summary><div class="faq__a"><p>출시 후에는 GitHub 이슈로 받아요.<br class="m"> 그 전에는 출시 알림 메일에 답장해 주세요.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="container cta__inner">
+        <h2 class="cta__title" id="cta-title">포트 정리는 이제<br class="m"> 장부에 맡기세요</h2>
+        <p class="cta__desc">출시되면 가장 먼저 알려 드릴게요.</p>
+        <form class="waitlist" novalidate>
+          <div class="waitlist__row">
+            <label class="sr-only" for="email-cta">이메일 주소</label>
+            <input class="waitlist__input" id="email-cta" name="email" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" required>
+            <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn btn--lg" type="submit">출시 알림 받기</button>
+          </div>
+          <p class="waitlist__note" aria-live="polite">출시 소식 한 번만 보내요. 광고는 보내지 않아요.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="logo" href="#top"><img src="assets/favicon.svg" width="32" height="32" alt=""><span>Port Controller</span></a>
+        <p class="footer__meta d-only">v0.1.0 출시 준비 중 · © 2026 Port Controller</p>
+      </div>
+      <nav class="footer__links" aria-label="푸터">
+        <a href="privacy.html">개인정보 처리 안내</a>
+        <a href="%CONTACT_URL%">문의하기</a>
+      </nav>
+      <p class="footer__meta m-only">v0.1.0 출시 준비 중 · © 2026 Port Controller</p>
+    </div>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
