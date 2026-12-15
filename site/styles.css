@@ -171,8 +171,10 @@ a { color: inherit; }
 .tag { padding: 4px 10px; border-radius: var(--radius-full); background: var(--bg-subtle); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--text-secondary); }
 /* Screen visuals clip their image, same frame as the terminal */
 .visual { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-subtle); box-shadow: var(--shadow-lg); overflow: hidden; }
+.visual picture { display: block; }
 .visual img { width: 100%; }
 .visual--menubar { height: 520px; }
+.visual--menubar img { height: 100%; object-fit: cover; object-position: top; }
 
 /* Requirements */
 .reqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--bg-canvas); }

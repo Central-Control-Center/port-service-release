@@ -194,20 +194,23 @@ In use: node pid 4123 from project shop</pre>
           <article class="surface">
             <div class="surface__copy">
               <h3 class="surface__title">웹 대시보드</h3>
-              <p class="surface__desc">pc dashboard 한 번이면 브라우저에서 열려요.<br class="d"> 서비스 추가, 포트 변경, 포트 비우기, .env 동기화까지 할 수 있어요.</p>
+              <p class="surface__desc">pc dashboard 한 번이면 브라우저에서 열려요.<br class="d"> 폴더를 골라 프로젝트를 등록하고, 포트 변경·비우기, .env 동기화까지 할 수 있어요. 처음 열면 가이드가 화면을 하나씩 안내해요.</p>
             </div>
             <div class="visual visual--dashboard">
-              <img src="assets/dashboard.webp" width="1280" height="973" loading="lazy" decoding="async" alt="웹 대시보드: shop, blog, admin 프로젝트의 서비스와 포트, 실행 상태 목록">
+              <img src="assets/dashboard.webp" width="1280" height="973" loading="lazy" decoding="async" alt="웹 대시보드: 헤더의 가이드·프로젝트 등록 버튼과 shop, blog, admin 프로젝트의 서비스, 포트, 실행 상태 목록">
             </div>
           </article>
           <article class="surface surface--reverse">
             <div class="surface__copy">
               <p class="tag">macOS 메뉴바 · Windows 트레이</p>
               <h3 class="surface__title">메뉴바·트레이 앱</h3>
-              <p class="surface__desc">Mac은 메뉴바, Windows는 작업 표시줄 트레이에서 프로젝트별 실행 상태를 보고, 클릭 한 번으로 서비스를 열거나 포트를 비워요.</p>
+              <p class="surface__desc">Mac은 메뉴바, Windows는 작업 표시줄 트레이에서 프로젝트별 실행 상태를 보고, 클릭 한 번으로 서비스를 열어요. Mac 메뉴바 아이콘 옆에는 실행 중인 개수가 떠요. 새 버전이 나오면 앱이 알려 주고, 바로 설치할 수 있어요.</p>
             </div>
             <div class="visual visual--menubar">
-              <img src="assets/menubar.webp" width="960" height="946" loading="lazy" decoding="async" alt="메뉴바 앱: 프로젝트별 서비스 실행 상태와 포트, 열기 버튼">
+              <picture>
+                <source media="(min-width: 1200px)" srcset="assets/menubar-wide.webp" width="1398" height="1038">
+                <img src="assets/menubar.webp" width="960" height="946" loading="lazy" decoding="async" alt="메뉴바 앱: 아이콘 옆 실행 중 개수 2, 프로젝트별 서비스 실행 상태와 포트, 열기 버튼, 아래쪽 대시보드 열기·설정·업데이트 확인 버튼">
+              </picture>
             </div>
           </article>
           <article class="surface">
@@ -243,7 +246,7 @@ No port problems found.</pre>
         <ol class="steps steps--3">
           <li class="step"><span class="step__num">1</span><h3 class="step__title">프로젝트 등록</h3><p class="step__desc">package.json, docker-compose.yml, .env에서 쓰던<br class="d"> 포트를 읽어 등록해요.</p><code class="cmd">pc init</code></li>
           <li class="step"><span class="step__num">2</span><h3 class="step__title">전체 현황 보기</h3><p class="step__desc">모든 프로젝트의 서비스, 포트, 실행 상태를<br class="d"> 한 표로 봐요.</p><code class="cmd">pc ls</code></li>
-          <li class="step"><span class="step__num">3</span><h3 class="step__title">대시보드 열기</h3><p class="step__desc">브라우저에서 localhost:4999로 열려요.</p><code class="cmd">pc dashboard</code></li>
+          <li class="step"><span class="step__num">3</span><h3 class="step__title">대시보드 열기</h3><p class="step__desc">브라우저에서 localhost:4999로 열리고, 처음엔 가이드가 화면을 안내해요.</p><code class="cmd">pc dashboard</code></li>
         </ol>
         <dl class="reqs">
           <div><dt>필요한 것</dt><dd>Node.js 20 이상</dd></div>
@@ -267,6 +270,7 @@ No port problems found.</pre>
           <details class="faq__item" open><summary>내 정보가 밖으로 나가나요?</summary><div class="faq__a"><p>아니요. 장부는 내 컴퓨터에 있는 파일 하나이고, 대시보드는 127.0.0.1에서만 열려요.<br> 서버로 보내는 정보는 없어요.</p></div></details>
           <details class="faq__item" open><summary>남긴 이메일은 어디에 쓰나요?</summary><div class="faq__a"><p>출시 소식을 보내는 데만 써요.<br class="m"> 다른 용도로 쓰거나 다른 곳에 넘기지 않아요.</p></div></details>
           <details class="faq__item" open><summary>Windows에서도 되나요?</summary><div class="faq__a"><p>네. Mac(Apple Silicon·Intel)과 Windows 모두 지원해요.<br class="d"> 상태 앱은 Mac에서는 메뉴바, Windows에서는 트레이에 떠요.<br> CLI와 대시보드는 Linux에서도 써요.</p></div></details>
+          <details class="faq__item" open><summary>업데이트는 어떻게 받나요?</summary><div class="faq__a"><p>메뉴바·트레이 앱이 켜질 때와 하루에 한 번 새 버전을 확인해요. 새 버전이 있으면 알려 주고, 누르면 내려받아 설치한 뒤 다시 시작해요.</p></div></details>
           <details class="faq__item" open><summary>Docker로 띄운 서비스도 알 수 있나요?</summary><div class="faq__a"><p>pc init이 docker-compose.yml의 포트를 읽어요.<br> 포트를 잡은 게 컨테이너면 컨테이너 이름과 멈추는 명령을 알려 줘요.</p></div></details>
           <details class="faq__item" open><summary>포트를 비우면 바로 종료되나요?</summary><div class="faq__a"><p>먼저 확인을 받고 정상 종료(SIGTERM)를 요청해요.<br> 그래도 끝나지 않을 때만 --force로 강제 종료해요.</p></div></details>
           <details class="faq__item" open><summary>문제는 어디에 알리면 되나요?</summary><div class="faq__a"><p>출시 후에는 GitHub 이슈로 받아요.<br class="m"> 그 전에는 출시 알림 메일에 답장해 주세요.</p></div></details>
