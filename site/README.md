@@ -25,3 +25,4 @@ GitHub Pages: this repository is private, so the page is published from the publ
 - Only the terminal windows, screen visuals and the comparison table clip their content, matching the Figma frames.
 - FAQ accordion uses ease-out 0.3s, the same value as the Figma prototype, and turns off for `prefers-reduced-motion`.
 - `assets/dashboard.webp` and `assets/menubar.webp` are exports of the v0.1.0 app screens; re-export them when those screens change.
+- `google*.html` and `naver*.html` prove site ownership to Google Search Console and Naver Search Advisor. Keep them unchanged at the site root; removing them ends the verification.
