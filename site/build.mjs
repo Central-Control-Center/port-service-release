@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 // Builds the static landing page into site/dist.
 //
-//   SITE_URL=https://example.com WAITLIST_ENDPOINT=https://... CONTACT_URL=mailto:hi@example.com node site/build.mjs
+//   SITE_URL=https://example.com CONTACT_URL=mailto:hi@example.com node site/build.mjs
 //
 // SITE_URL          public origin, used for canonical, og:url, og:image, sitemap (no trailing slash)
-// WAITLIST_ENDPOINT https URL for sign-ups. Defaults to the Google Form's formResponse URL. Any other URL
-//                   gets POST {email, source} as JSON. Empty keeps the form in "not ready" mode.
-// WAITLIST_EMAIL_FIELD Google Form field for the email; defaults to the project form's entry.1787165615
 // CONTACT_URL       footer "문의하기" link; defaults to mailto:dahee@project-hh.com
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
@@ -15,12 +12,16 @@ import { fileURLToPath } from "node:url";
 const root = dirname(fileURLToPath(import.meta.url));
 const out = join(root, "dist");
 const siteUrl = (process.env.SITE_URL || "http://localhost:4173").replace(/\/+$/, "");
+// Released app version the download buttons point to. Raise it only after that release is public:
+// the file names contain the version, so an unreleased number gives broken links.
+const version = "0.1.0";
+const releases = "https://github.com/Central-Control-Center/port-service-release/releases";
 const vars = {
   SITE_URL: siteUrl,
-  WAITLIST_ENDPOINT:
-    process.env.WAITLIST_ENDPOINT ||
-    "https://docs.google.com/forms/d/e/1FAIpQLSebYqEts-KwV4qBXLbUfFUlaYhaHGCinZjs08rRoqWq1u2w7g/formResponse",
-  WAITLIST_EMAIL_FIELD: process.env.WAITLIST_EMAIL_FIELD || "entry.1787165615",
+  VERSION: version,
+  DOWNLOAD_MAC: `${releases}/download/v${version}/Port-Controller-${version}-mac.dmg`,
+  DOWNLOAD_WINDOWS: `${releases}/download/v${version}/Port-Controller-${version}-windows-setup.exe`,
+  INSTALL_COMMAND: `npm install -g ${releases}/latest/download/port-controller.tgz`,
   CONTACT_URL: process.env.CONTACT_URL || "mailto:dahee@project-hh.com",
   BUILD_DATE: new Date().toISOString().slice(0, 10),
 };
@@ -62,4 +63,4 @@ function injectFaqLd(html) {
 copy(root);
 const leftovers = readFileSync(join(out, "index.html"), "utf8").match(/%[A-Z_]+%/g);
 if (leftovers) throw new Error("Unreplaced placeholders: " + leftovers.join(", "));
-console.log(`Built ${out} for ${siteUrl}${vars.WAITLIST_ENDPOINT ? "" : " (waitlist endpoint not set)"}`);
+console.log(`Built ${out} for ${siteUrl} (downloads: v${version})`);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Port Controller · 로컬 개발 포트 충돌 없이</title>
-  <meta name="description" content="프로젝트마다 겹치지 않는 포트 블록을 예약하고, 누가 포트를 쓰는지 보여 주고, .env까지 맞춰 주는 로컬 개발 도구. Mac(Apple Silicon·Intel)과 Windows 지원. v0.1.0 출시 준비 중.">
+  <meta name="description" content="프로젝트마다 겹치지 않는 포트 블록을 예약하고, 누가 포트를 쓰는지 보여 주고, .env까지 맞춰 주는 로컬 개발 도구. Mac(Apple Silicon·Intel)과 Windows 지원. v%VERSION% 출시.">
   <link rel="canonical" href="%SITE_URL%/">
   <meta name="theme-color" content="#3554e6">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:site_name" content="Port Controller">
   <meta property="og:title" content="포트 충돌 없이, 프로젝트를 몇 개든 동시에 · Port Controller">
-  <meta property="og:description" content="프로젝트마다 겹치지 않는 포트를 예약하고, .env까지 맞춰 줘요. v0.1.0 출시 준비 중.">
+  <meta property="og:description" content="프로젝트마다 겹치지 않는 포트를 예약하고, .env까지 맞춰 줘요. v%VERSION% 출시.">
   <meta property="og:url" content="%SITE_URL%/">
   <meta property="og:image" content="%SITE_URL%/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -37,9 +37,10 @@
     "name": "Port Controller",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "macOS, Windows, Linux",
-    "softwareVersion": "0.1.0",
+    "softwareVersion": "%VERSION%",
     "description": "여러 로컬 프로젝트의 포트를 한 장부에서 배정하고, 충돌을 막고, .env까지 맞춰 주는 개발자 도구.",
     "url": "%SITE_URL%/",
+    "downloadUrl": ["%DOWNLOAD_MAC%", "%DOWNLOAD_WINDOWS%"],
     "image": "%SITE_URL%/assets/og.png"
   }
   </script>
@@ -58,7 +59,7 @@
         <a class="nav__link" href="#features">기능</a>
         <a class="nav__link" href="#how">작동 방식</a>
         <a class="nav__link" href="#faq">FAQ</a>
-        <a class="btn btn--sm" href="#waitlist" data-focus-email>출시 알림 받기</a>
+        <a class="btn btn--sm" href="#download">다운로드</a>
       </nav>
     </div>
   </header>
@@ -68,18 +69,16 @@
     <section class="hero" id="top">
       <div class="container hero__inner">
         <div class="hero__copy">
-          <p class="badge"><span class="d-only">로컬 개발 포트 관리 도구 · </span>v0.1.0 출시 준비 중</p>
+          <p class="badge"><span class="d-only">로컬 개발 포트 관리 도구 · </span>v%VERSION% 출시</p>
           <h1 class="t-56">포트 충돌 없이,<br>프로젝트를<br class="m"> 몇 개든 동시에</h1>
           <p class="hero__sub t-20">Port Controller는 프로젝트마다 겹치지 않는 포트 블록을 예약하고,<br class="d"> 지금 누가 포트를 쓰는지 보여 주고, .env까지 맞춰 줘요.</p>
-          <form class="waitlist" id="waitlist" novalidate>
-            <div class="waitlist__row">
-              <label class="sr-only" for="email-hero">이메일 주소</label>
-              <input class="waitlist__input" id="email-hero" name="email" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" required>
-              <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <button class="btn btn--lg" type="submit">출시 알림 받기</button>
+          <div class="download" id="download">
+            <div class="download__row">
+              <a class="btn btn--lg" href="%DOWNLOAD_MAC%">Mac용 다운로드</a>
+              <a class="btn btn--lg btn--secondary" href="%DOWNLOAD_WINDOWS%">Windows용 다운로드</a>
             </div>
-            <p class="waitlist__note" aria-live="polite">출시 소식 한 번만 보내요. 광고는 보내지 않아요.</p>
-          </form>
+            <p class="download__note">앱을 켜면 pc 설치 명령을 알려 드려요.</p>
+          </div>
           <p class="hero__meta">macOS(Apple Silicon·Intel) · Windows · Linux &nbsp;·&nbsp; <span class="nowrap">Node.js 22 이상</span></p>
         </div>
         <figure class="terminal hero__terminal" aria-label="pc ls, pc who 실행 예시">
@@ -240,12 +239,12 @@ No port problems found.</pre>
       <div class="container">
         <header class="sh">
           <p class="sh__eyebrow">시작하기</p>
-          <h2 class="sh__title" id="start-title">출시되면 세 줄이면 시작해요</h2>
-          <p class="sh__desc">프로젝트 폴더에서 등록하고, 현황을 보고, 대시보드를 열면 끝이에요.</p>
+          <h2 class="sh__title" id="start-title">세 단계면 시작해요</h2>
+          <p class="sh__desc">pc를 설치하고, 프로젝트를 등록하고, 대시보드를 열면 끝이에요.</p>
         </header>
         <ol class="steps steps--3">
-          <li class="step"><span class="step__num">1</span><h3 class="step__title">프로젝트 등록</h3><p class="step__desc">package.json, docker-compose.yml, .env에서 쓰던<br class="d"> 포트를 읽어 등록해요.</p><code class="cmd">pc init</code></li>
-          <li class="step"><span class="step__num">2</span><h3 class="step__title">전체 현황 보기</h3><p class="step__desc">모든 프로젝트의 서비스, 포트, 실행 상태를<br class="d"> 한 표로 봐요.</p><code class="cmd">pc ls</code></li>
+          <li class="step"><span class="step__num">1</span><h3 class="step__title">pc 설치</h3><p class="step__desc">앱에서 설치 명령을 복사하거나, 아래 명령을 눌러 복사해 터미널에 붙여 넣어요.</p><button class="cmd cmd--copy" type="button" data-copy="%INSTALL_COMMAND%" aria-label="pc 설치 명령 복사"><span aria-live="polite">npm i -g …/port-controller.tgz</span></button></li>
+          <li class="step"><span class="step__num">2</span><h3 class="step__title">프로젝트 등록</h3><p class="step__desc">package.json, docker-compose.yml, .env에서 쓰던 포트를 읽어 등록해요.</p><code class="cmd">pc init</code></li>
           <li class="step"><span class="step__num">3</span><h3 class="step__title">대시보드 열기</h3><p class="step__desc">브라우저에서 localhost:4999로 열리고, 처음엔 가이드가 화면을 안내해요.</p><code class="cmd">pc dashboard</code></li>
         </ol>
         <dl class="reqs">
@@ -262,18 +261,18 @@ No port problems found.</pre>
         <header class="sh">
           <p class="sh__eyebrow">FAQ</p>
           <h2 class="sh__title" id="faq-title">자주 묻는 질문</h2>
-          <p class="sh__desc">더 궁금한 점은 출시 알림 메일에 답장으로 물어봐 주세요.</p>
+          <p class="sh__desc">더 궁금한 점은 아래 문의하기로 물어봐 주세요.</p>
         </header>
         <div class="faq">
-          <details class="faq__item" open><summary>언제 출시되나요?</summary><div class="faq__a"><p>첫 버전 v0.1.0을 준비하고 있어요.<br class="m"> 이메일을 남겨 주시면 출시될 때 한 번 알려 드려요.</p></div></details>
+          <details class="faq__item" open><summary>처음 열 때 경고가 떠요</summary><div class="faq__a"><p>Mac은 시스템 설정 › 개인정보 보호 및 보안에서 ‘확인 없이 열기’를, Windows는 ‘추가 정보’를 누른 뒤 ‘실행’을 눌러 주세요. 처음 한 번만 하면 돼요.</p></div></details>
           <details class="faq__item" open><summary>쓰던 프로젝트의 포트가 바뀌나요?</summary><div class="faq__a"><p>pc init은 이미 쓰던 포트를 그대로 두고, 다른 프로젝트와 겹치는 것만 옮겨요.<br> .env는 바뀌는 줄을 확인한 뒤에만 고쳐요.</p></div></details>
           <details class="faq__item" open><summary>내 정보가 밖으로 나가나요?</summary><div class="faq__a"><p>아니요. 장부는 내 컴퓨터에 있는 파일 하나이고, 대시보드는 127.0.0.1에서만 열려요.<br> 서버로 보내는 정보는 없어요.</p></div></details>
-          <details class="faq__item" open><summary>남긴 이메일은 어디에 쓰나요?</summary><div class="faq__a"><p>출시 소식을 보내는 데만 써요.<br class="m"> 다른 용도로 쓰거나 다른 곳에 넘기지 않아요.</p></div></details>
+          <details class="faq__item" open><summary>출시 알림에 남긴 이메일은 어디에 쓰나요?</summary><div class="faq__a"><p>출시 소식을 보내는 데만 써요.<br class="m"> 다른 용도로 쓰거나 다른 곳에 넘기지 않아요.</p></div></details>
           <details class="faq__item" open><summary>Windows에서도 되나요?</summary><div class="faq__a"><p>네. Mac(Apple Silicon·Intel)과 Windows 모두 지원해요.<br class="d"> 상태 앱은 Mac에서는 메뉴바, Windows에서는 트레이에 떠요.<br> CLI와 대시보드는 Linux에서도 써요.</p></div></details>
           <details class="faq__item" open><summary>업데이트는 어떻게 받나요?</summary><div class="faq__a"><p>메뉴바·트레이 앱이 켜질 때와 하루에 한 번 새 버전을 확인해요. 새 버전이 있으면 알려 주고, 누르면 내려받아 설치한 뒤 다시 시작해요.</p></div></details>
           <details class="faq__item" open><summary>Docker로 띄운 서비스도 알 수 있나요?</summary><div class="faq__a"><p>pc init이 docker-compose.yml의 포트를 읽어요.<br> 포트를 잡은 게 컨테이너면 컨테이너 이름과 멈추는 명령을 알려 줘요.</p></div></details>
           <details class="faq__item" open><summary>포트를 비우면 바로 종료되나요?</summary><div class="faq__a"><p>먼저 확인을 받고 정상 종료(SIGTERM)를 요청해요.<br> 그래도 끝나지 않을 때만 --force로 강제 종료해요.</p></div></details>
-          <details class="faq__item" open><summary>문제는 어디에 알리면 되나요?</summary><div class="faq__a"><p>출시 후에는 앱과 대시보드의 오류 제보·문의로 받아요.<br class="m"> 그 전에는 출시 알림 메일에 답장해 주세요.</p></div></details>
+          <details class="faq__item" open><summary>문제는 어디에 알리면 되나요?</summary><div class="faq__a"><p>앱과 대시보드의 오류 제보·문의로 알려 주세요.</p></div></details>
         </div>
       </div>
     </section>
@@ -282,16 +281,14 @@ No port problems found.</pre>
     <section class="cta" aria-labelledby="cta-title">
       <div class="container cta__inner">
         <h2 class="cta__title" id="cta-title">포트 정리는 이제<br class="m"> 장부에 맡기세요</h2>
-        <p class="cta__desc">출시되면 가장 먼저 알려 드릴게요.</p>
-        <form class="waitlist" novalidate>
-          <div class="waitlist__row">
-            <label class="sr-only" for="email-cta">이메일 주소</label>
-            <input class="waitlist__input" id="email-cta" name="email" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" required>
-            <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <button class="btn btn--lg" type="submit">출시 알림 받기</button>
+        <p class="cta__desc">Mac과 Windows 앱을 바로 받아 보세요.</p>
+        <div class="download">
+          <div class="download__row">
+            <a class="btn btn--lg" href="%DOWNLOAD_MAC%">Mac용 다운로드</a>
+            <a class="btn btn--lg btn--secondary" href="%DOWNLOAD_WINDOWS%">Windows용 다운로드</a>
           </div>
-          <p class="waitlist__note" aria-live="polite">출시 소식 한 번만 보내요. 광고는 보내지 않아요.</p>
-        </form>
+          <p class="download__note">앱을 켜면 pc 설치 명령을 알려 드려요.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -300,13 +297,13 @@ No port problems found.</pre>
     <div class="container footer__inner">
       <div class="footer__brand">
         <a class="logo" href="#top"><img src="assets/favicon.svg" width="32" height="32" alt=""><span>Port Controller</span></a>
-        <p class="footer__meta d-only">v0.1.0 출시 준비 중 · © 2026 Port Controller</p>
+        <p class="footer__meta d-only">v%VERSION% · © 2026 Port Controller</p>
       </div>
       <nav class="footer__links" aria-label="푸터">
         <a href="privacy.html">개인정보 처리 안내</a>
         <a href="%CONTACT_URL%">문의하기</a>
       </nav>
-      <p class="footer__meta m-only">v0.1.0 출시 준비 중 · © 2026 Port Controller</p>
+      <p class="footer__meta m-only">v%VERSION% · © 2026 Port Controller</p>
     </div>
   </footer>
 

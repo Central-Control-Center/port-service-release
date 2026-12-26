@@ -1,94 +1,37 @@
-// Port Controller landing: waitlist form, FAQ accordion, FAQ structured data.
+// Port Controller landing: install command copy, FAQ accordion, FAQ structured data.
 (() => {
   "use strict";
 
-  // Waitlist endpoint, set at build time (site/build.mjs).
-  // A Google Forms formResponse URL takes the email as a form field (WAITLIST_EMAIL_FIELD, e.g. entry.123456789);
-  // any other https URL gets JSON {email, source}.
-  const ENDPOINT = "%WAITLIST_ENDPOINT%";
-  const EMAIL_FIELD = "%WAITLIST_EMAIL_FIELD%";
-  const isGoogleForm = /^https:\/\/docs\.google\.com\/forms\/.+\/formResponse$/.test(ENDPOINT);
-  const hasEndpoint = isGoogleForm ? /^entry\.\d+$/.test(EMAIL_FIELD) : /^https:\/\//.test(ENDPOINT);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const MSG = {
-    idle: "출시 소식 한 번만 보내요. 광고는 보내지 않아요.",
-    invalid: "이메일 주소를 다시 확인해 주세요.",
-    sending: "보내는 중이에요…",
-    done: "신청됐어요. 출시되면 이 주소로 알려 드릴게요.",
-    failed: "지금은 신청을 받지 못했어요. 잠시 후 다시 시도해 주세요.",
-    notReady: "아직 신청을 받을 준비 중이에요. 조금만 기다려 주세요.",
-  };
-
-  function setNote(form, text, kind) {
-    const note = form.querySelector(".waitlist__note");
-    note.textContent = text;
-    note.classList.toggle("is-error", kind === "error");
-    note.classList.toggle("is-success", kind === "success");
+  // Install command: the label is shortened, the click copies the full command.
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.cssText = "position:fixed;opacity:0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    }
   }
 
-  document.querySelectorAll("form.waitlist").forEach((form) => {
-    const input = form.querySelector('input[type="email"]');
-    const button = form.querySelector('button[type="submit"]');
-
-    input.addEventListener("input", () => {
-      if (input.getAttribute("aria-invalid") === "true") {
-        input.removeAttribute("aria-invalid");
-        setNote(form, MSG.idle);
-      }
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const email = input.value.trim();
-      if (form.elements.company && form.elements.company.value) return; // bot trap
-      if (!EMAIL_RE.test(email)) {
-        input.setAttribute("aria-invalid", "true");
-        setNote(form, MSG.invalid, "error");
-        input.focus();
-        return;
-      }
-      if (!hasEndpoint) {
-        setNote(form, MSG.notReady, "error");
-        return;
-      }
-      button.disabled = true;
-      setNote(form, MSG.sending);
-      try {
-        if (isGoogleForm) {
-          // Google Forms sends no CORS headers, so the response is opaque. A network failure still throws.
-          await fetch(ENDPOINT, {
-            method: "POST",
-            mode: "no-cors",
-            body: new URLSearchParams({ [EMAIL_FIELD]: email }),
-          });
-        } else {
-          const res = await fetch(ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ email, source: form.id || "cta" }),
-          });
-          if (!res.ok) throw new Error(String(res.status));
-        }
-        form.reset();
-        setNote(form, MSG.done, "success");
-      } catch {
-        setNote(form, MSG.failed, "error");
-      } finally {
-        button.disabled = false;
-      }
-    });
-  });
-
-  // Nav "출시 알림 받기" scrolls to the hero form and focuses the email field.
-  document.querySelectorAll("[data-focus-email]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      const input = document.getElementById("email-hero");
-      if (!input) return;
-      event.preventDefault();
-      input.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-      input.focus({ preventScroll: true });
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const label = button.querySelector("span");
+    const idle = label.textContent;
+    let timer;
+    button.addEventListener("click", async () => {
+      const ok = await copyText(button.dataset.copy);
+      label.style.minWidth = label.offsetWidth + "px";
+      // If copying is blocked, show the whole command so it can be selected by hand.
+      label.textContent = ok ? "복사했어요" : button.dataset.copy;
+      clearTimeout(timer);
+      if (ok) timer = setTimeout(() => (label.textContent = idle), 2000);
     });
   });
 
