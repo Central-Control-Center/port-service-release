@@ -1,0 +1,243 @@
+name: Release app
+
+# Builds the Port Controller app from the private development repository and publishes it as a release here.
+# Start it by hand: Actions > Release app > Run workflow. Leave "publish" off for a rehearsal: everything is
+# built, signed, installed and started the same way, but no release and no files are left behind.
+#
+# This repository is public, so its logs and artifacts are too:
+# - commands that read the private code run through `quiet`, which prints only a result, never the full output
+# - nothing is cached, because pull requests from forks can read caches
+# - it never runs for pull requests, and it uses no actions other than GitHub's own
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release (off = rehearsal only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-app
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SOURCE_REPO: Central-Control-Center/port-service
+  RELEASE_REPO: ${{ github.repository }}
+  QUIET: |
+    #!/usr/bin/env bash
+    # Usage: quiet <label> <command...>
+    # On failure, prints error messages and file positions, but not the code lines around them.
+    label=$1; shift
+    log=$(mktemp)
+    code=0
+    "$@" >"$log" 2>&1 || code=$?
+    if [ "$code" = 0 ]; then echo "$label: OK"; exit 0; fi
+    echo "::error::$label failed (exit $code)"
+    grep -E '^ *(error(\[E[0-9]+\])?:|npm (ERR!|error) |not ok |--> )|error TS[0-9]+:' "$log" | cut -c1-200 | head -40
+    exit "$code"
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed to see draft releases
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+      version: ${{ steps.source.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that every version matches
+        id: source
+        run: |
+          version=$(node -p "require('./apps/tray/src-tauri/tauri.conf.json').version")
+          for f in package.json apps/tray/package.json; do
+            v=$(node -p "require('./$f').version")
+            if [ "$v" != "$version" ]; then echo "::error::$f is $v but tauri.conf.json is $version. Run node scripts/bump-version.mjs first."; exit 1; fi
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Building v$version"
+      - name: Check that this version is not published yet
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.source.outputs.version }}
+        run: |
+          published=$(gh api "repos/$RELEASE_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\" and (.draft | not)) | .id")
+          if [ -n "$published" ]; then echo "::error::$TAG is already published. Raise the version first."; exit 1; fi
+      - name: Check that the signing key is set
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: if [ -z "$KEY" ]; then echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is empty"; exit 1; fi
+      - name: Test
+        run: |
+          printf '%s' "$QUIET" > "$RUNNER_TEMP/quiet"
+          bash "$RUNNER_TEMP/quiet" "npm ci" npm ci
+          bash "$RUNNER_TEMP/quiet" "tests" npm test
+
+  build:
+    name: build (${{ matrix.label }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            label: macOS universal
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin x86_64-apple-darwin
+            bundle: apps/tray/src-tauri/target/universal-apple-darwin/release/bundle
+          - os: windows-latest
+            label: Windows x64
+            args: ""
+            rust-targets: x86_64-pc-windows-msvc
+            bundle: apps/tray/src-tauri/target/release/bundle
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.prepare.outputs.sha }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          rustup target add ${{ matrix.rust-targets }}
+      - name: Install and test
+        run: |
+          printf '%s' "$QUIET" > "$RUNNER_TEMP/quiet"
+          bash "$RUNNER_TEMP/quiet" "npm ci" npm ci
+          bash "$RUNNER_TEMP/quiet" "tests" npm test
+          cd apps/tray && bash "$RUNNER_TEMP/quiet" "npm ci (app)" npm ci
+      - name: Build signed installers
+        working-directory: apps/tray
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bash "$RUNNER_TEMP/quiet" "app build" npx tauri build ${{ matrix.args }}
+
+      - name: Check the updater signature (macOS)
+        if: runner.os == 'macOS'
+        run: node scripts/verify-update-signature.mjs "${{ matrix.bundle }}/macos/Port Controller.app.tar.gz"
+      - name: Install from the dmg and start (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg ${{ matrix.bundle }}/dmg/*.dmg
+          cp -R "/tmp/dmg/Port Controller.app" /Applications/
+          hdiutil detach -quiet /tmp/dmg
+          codesign --verify --deep --strict "/Applications/Port Controller.app"
+          lipo -archs "/Applications/Port Controller.app/Contents/MacOS/"*
+          open "/Applications/Port Controller.app"
+          sleep 10
+          pgrep -f "/Applications/Port Controller.app" || { echo "::error::The app is not running 10 s after start"; exit 1; }
+
+      - name: Check the updater signature (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/verify-update-signature.mjs ${{ matrix.bundle }}/nsis/*-setup.exe
+      - name: Install with the setup file and start (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "${{ matrix.bundle }}/nsis/*-setup.exe" | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Port Controller/*.exe" | Where-Object Name -ne "uninstall.exe" | Select-Object -First 1
+          if (-not $exe) { throw "The app was not installed" }
+          Write-Host "Installed $($exe.Name) $($exe.VersionInfo.ProductVersion)"
+          $app = Start-Process $exe.FullName -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "The app exited with code $($app.ExitCode)" }
+          Write-Host "The app is running"
+          Stop-Process -Id $app.Id
+
+      - name: Install the CLI from its package
+        run: |
+          npm pack --silent
+          npm install -g ./port-controller-*.tgz
+          cd "$RUNNER_TEMP"
+          pc --version
+          pc status | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{JSON.parse(s);console.log('status OK')})"
+
+      # Only the files that are about to be published anyway.
+      - uses: actions/upload-artifact@v4
+        if: inputs.publish
+        with:
+          name: release-${{ runner.os }}
+          path: |
+            ${{ matrix.bundle }}/dmg/*.dmg
+            ${{ matrix.bundle }}/macos/*.app.tar.gz
+            ${{ matrix.bundle }}/macos/*.app.tar.gz.sig
+            ${{ matrix.bundle }}/nsis/*-setup.exe
+            ${{ matrix.bundle }}/nsis/*-setup.exe.sig
+          if-no-files-found: error
+          retention-days: 1
+
+  # One job uploads everything, so the two builds never write latest.json at the same time. The release stays
+  # a draft until every file is uploaded, so the in-app updater never sees half of it.
+  publish:
+    needs: [prepare, build]
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: v${{ needs.prepare.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.prepare.outputs.sha }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: artifacts
+          merge-multiple: true
+      - name: Collect the release files and latest.json
+        env:
+          GH_TOKEN: ""
+        run: |
+          printf '%s' "$QUIET" > "$RUNNER_TEMP/quiet"
+          bash "$RUNNER_TEMP/quiet" "npm ci" npm ci
+          bash "$RUNNER_TEMP/quiet" "build" npm run build
+          npm pack --silent
+          node scripts/collect-release.mjs artifacts out
+      - name: Upload and publish
+        run: |
+          id=$(gh api "repos/$RELEASE_REPO/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$TAG\" and .draft)][0].id // empty")
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$RELEASE_REPO/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="Port Controller $TAG" -f body="Port Controller $TAG" -F draft=true --jq .id)
+          fi
+          gh release upload "$TAG" out/* --clobber --repo "$RELEASE_REPO"
+          gh api -X PATCH "repos/$RELEASE_REPO/releases/$id" -F draft=false -f make_latest=true --jq .html_url
+      - name: Check what the updater will see
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsSL "https://github.com/$RELEASE_REPO/releases/latest/download/latest.json" -o latest.json && grep -q "\"version\": \"${TAG#v}\"" latest.json && break
+            sleep 10
+          done
+          node -e "const j=JSON.parse(require('fs').readFileSync('latest.json'));if('v'+j.version!==process.env.TAG)throw new Error('latest.json is '+j.version);for(const p of Object.values(j.platforms))console.log(p.url)" > urls.txt
+          sort -u urls.txt | xargs -n1 curl -fsSLI -o /dev/null -w '%{http_code} %{url_effective}\n' | cut -d'?' -f1
