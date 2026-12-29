@@ -15,6 +15,11 @@ on:
         description: Publish the release (off = rehearsal only)
         type: boolean
         default: false
+      mac_runner:
+        description: Mac to build on. Both build the same universal app; the start check runs on the chosen one
+        type: choice
+        options: [macos-15-intel, macos-15]
+        default: macos-15-intel
 
 permissions: {}
 
@@ -97,7 +102,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          # GitHub is often short of Apple silicon Macs (macos-15), so the Intel one is the default.
+          - os: ${{ inputs.mac_runner }}
             label: macOS universal
             args: --target universal-apple-darwin
             rust-targets: aarch64-apple-darwin x86_64-apple-darwin
@@ -144,8 +150,9 @@ jobs:
           hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg ${{ matrix.bundle }}/dmg/*.dmg
           cp -R "/tmp/dmg/Port Controller.app" /Applications/
           hdiutil detach -quiet /tmp/dmg
-          codesign --verify --deep --strict "/Applications/Port Controller.app"
-          lipo -archs "/Applications/Port Controller.app/Contents/MacOS/"*
+          codesign --verify --deep --strict --all-architectures "/Applications/Port Controller.app"
+          lipo "/Applications/Port Controller.app/Contents/MacOS/port-controller-tray" -verify_arch x86_64 arm64
+          echo "The app contains both the Intel and the Apple silicon build"
           open "/Applications/Port Controller.app"
           sleep 10
           pgrep -f "/Applications/Port Controller.app" || { echo "::error::The app is not running 10 s after start"; exit 1; }
